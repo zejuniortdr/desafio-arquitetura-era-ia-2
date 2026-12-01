@@ -1,5 +1,5 @@
 # Atalhos do ambiente, da suíte de avaliação e dos testes. Cada alvo é um comando documentado no README.
-.PHONY: up up-dev up-prod down eval test lint roteiro
+.PHONY: up down eval gate test lint roteiro
 
 up:  ## sobe o ambiente do zero (production)
 	docker compose down -v
@@ -11,6 +11,9 @@ down:
 
 eval:  ## roda a suíte pela borda e grava evals/reports/<run_id>.json
 	python3 -m evals.suite.runner
+
+gate:  ## roda a suíte e compara item a item com evals/baselines/v1-baseline.json (exit != 0 reprova)
+	python3 -m evals.suite.gate
 
 test:  ## testes unitários (sem compose)
 	python3 -m pytest -q

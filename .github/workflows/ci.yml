@@ -24,8 +24,8 @@ jobs:
       - run: make lint
       - run: make test
 
-  suite:
-    name: suíte de avaliação (compose)
+  gate:
+    name: gate (suíte no compose x baseline v1)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -35,8 +35,8 @@ jobs:
           python-version: "3.12"
       - name: subir o ambiente do zero
         run: make up
-      - name: rodar a suíte
-        run: python3 -m evals.suite.runner --output evals/reports/ci.json
+      - name: gate pareado contra evals/baselines/v1-baseline.json
+        run: make gate
       - name: relatório da execução
         if: always()
         uses: actions/upload-artifact@v4
