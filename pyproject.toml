@@ -1,0 +1,9 @@
+# Configuração das ferramentas de desenvolvimento (testes e lint). A aplicação tem o próprio app/requirements.txt.
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["provider-fake", "hr-fake"]
