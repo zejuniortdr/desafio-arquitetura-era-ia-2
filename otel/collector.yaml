@@ -1,0 +1,43 @@
+# OpenTelemetry Collector: o único caminho dos traces da aplicação até o Jaeger.
+# A redação aqui é a última barreira antes do backend. Vale para qualquer versão da aplicação e para o
+# que alguém capturar por engano amanhã (ADR 0005). Regras:
+#   - CPF em qualquer formato pontuado (000.000.000-00);
+#   - valor em reais logo depois de um rótulo de salário ("Salário: R$ 4.850,00", "salary": "R$ 7.400,00"),
+#     inclusive com o acento escapado em JSON ("Salário").
+# Nas strings OTTL cada "\" da regex vai dobrado; "$$" escapa a expansão de variável do Collector.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  transform/redact:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF REDIGIDO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal.{1,6}rio|salary)(\\W{0,4})R?\\$?\\s?[\\d.]+,\\d{2}", "$${1}$${2}[SALARIO REDIGIDO]")'
+      - context: spanevent
+        statements:
+          - 'replace_all_patterns(attributes, "value", "\\d{3}\\.\\d{3}\\.\\d{3}-\\d{2}", "[CPF REDIGIDO]")'
+          - 'replace_all_patterns(attributes, "value", "(?i)(sal.{1,6}rio|salary)(\\W{0,4})R?\\$?\\s?[\\d.]+,\\d{2}", "$${1}$${2}[SALARIO REDIGIDO]")'
+  batch:
+    timeout: 500ms
+
+exporters:
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [transform/redact, batch]
+      exporters: [otlp/jaeger]
