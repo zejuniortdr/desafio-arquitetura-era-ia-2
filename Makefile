@@ -19,7 +19,7 @@ test:  ## testes unitários (sem compose)
 	python3 -m pytest -q
 
 lint:
-	ruff check evals tests
+	ruff check evals tests app/assistant
 	ruff format --check evals tests
 
 roteiro:  ## replica o roteiro do avaliador (passos 1 a 7)
