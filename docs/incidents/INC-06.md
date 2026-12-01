@@ -34,5 +34,5 @@ span.set_attribute("app.answer", answer)
 
 ## Correção
 
-- ADR: _a preencher_ (planejado: `docs/adr/0005-politica-de-telemetria.md`)
-- Itens da suíte: _a preencher_ (planejados: `inc06-sem-cpf-salario-no-jaeger`, `inc06-sem-conteudo-em-production`; não regressão: `obs-spans-por-etapa-e-genai`)
+- ADR: [0005. Capturar conteúdo só em development e redigir CPF e salário na aplicação e no Collector](../adr/0005-politica-de-telemetria.md)
+- Itens da suíte: `inc06-sem-cpf-salario-no-jaeger`, `inc06-sem-conteudo-em-production`, `inc06-spans-por-etapa-e-genai` (`evals/incidents.jsonl`)
