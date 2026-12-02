@@ -55,3 +55,12 @@ def put_semantic(tenant_id: str, question: str, embedding: list[float], response
     with db.connect() as conn:
         conn.execute("INSERT INTO semantic_cache (tenant_id, question, embedding, response) VALUES (%s, %s, %s::vector, %s)",
                      (tenant_id, question, db.vector_literal(embedding), Jsonb(response)))
+
+
+def invalidate(tenant_id: str) -> None:
+    """Apaga as respostas em cache da empresa. Chamado quando a base dela muda (ADR 0002)."""
+    with telemetry.tracer.start_as_current_span("cache.invalidate") as span, db.connect() as conn:
+        span.set_attribute("app.tenant_id", tenant_id)
+        exact = conn.execute("DELETE FROM answer_cache WHERE tenant_id = %s", (tenant_id,)).rowcount
+        semantic = conn.execute("DELETE FROM semantic_cache WHERE tenant_id = %s", (tenant_id,)).rowcount
+        span.set_attribute("app.cache.invalidated", exact + semantic)
