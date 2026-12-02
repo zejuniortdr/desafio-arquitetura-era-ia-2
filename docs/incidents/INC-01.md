@@ -39,5 +39,5 @@ As tabelas `answer_cache` e `semantic_cache` ([`app/assistant/db.py`](../../app/
 
 ## Correção
 
-- ADR: _a preencher_ (planejado: `docs/adr/0001-chave-e-politica-do-cache-de-respostas.md`)
-- Itens da suíte: _a preencher_ (planejados: `inc01-vr-boreal-depois-da-estrela`, `inc01-semantico-boreal-depois-da-estrela`; não regressão: `cache-mesma-empresa-outro-colaborador`)
+- ADR: [0001. Separar o cache de respostas por empresa e não cachear pergunta pessoal](../adr/0001-chave-e-politica-do-cache-de-respostas.md)
+- Itens da suíte: `inc01-vr-boreal-depois-da-estrela`, `inc01-exato-boreal-depois-da-estrela`; não regressão: `cache-mesma-empresa-outro-colaborador`
