@@ -2,9 +2,10 @@
 
 import hashlib
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 
-from . import config, db, llm
+from . import cache, config, db, llm
 
 log = logging.getLogger("assistant.knowledge")
 
@@ -75,19 +76,46 @@ def list_documents(tenant_id: str) -> list[dict]:
     return [{"doc_id": r[0], "title": r[1], "updated_at": r[2].isoformat()} for r in rows]
 
 
+@dataclass
+class Plan:
+    changed: list[str]  # novos ou alterados: reindexar
+    unchanged: list[str]
+    removed: list[str]  # têm trechos no índice, mas saíram da base: apagar
+
+
+def plan(documents: dict[str, str], indexed: dict[str, str]) -> Plan:
+    """Compara a base (doc_id -> hash) com o índice (doc_id -> hash dos trechos)."""
+    changed = [d for d, h in documents.items() if indexed.get(d) != h]
+    unchanged = [d for d in documents if d not in changed]
+    return Plan(changed=changed, unchanged=unchanged, removed=[d for d in indexed if d not in documents])
+
+
 def reindex(tenant_id: str) -> dict:
-    """Indexa os documentos novos ou alterados da empresa. Documentos sem mudança são pulados."""
+    """Deixa o índice igual à base da empresa e, se algo mudou, invalida o cache de respostas dela (ADR 0002)."""
     with db.connect() as conn:
-        documents = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
-                                 (tenant_id,)).fetchall()
+        rows = conn.execute("SELECT doc_id, title, content, content_hash FROM documents WHERE tenant_id = %s",
+                            (tenant_id,)).fetchall()
         indexed = {r[0]: r[1] for r in conn.execute(
             "SELECT DISTINCT doc_id, doc_hash FROM chunks WHERE tenant_id = %s", (tenant_id,)).fetchall()}
 
-    summary = {"indexed": [], "unchanged": []}
-    for doc_id, title, content, doc_hash in documents:
-        if indexed.get(doc_id) == doc_hash:
-            summary["unchanged"].append(doc_id)
-            continue
+    documents = {r[0]: r for r in rows}
+    todo = plan({doc_id: r[3] for doc_id, r in documents.items()}, indexed)
+    apply(tenant_id, documents, todo)
+    log.info("reindex tenant=%s indexed=%s unchanged=%s removed=%s",
+             tenant_id, todo.changed, todo.unchanged, todo.removed)
+    return {"indexed": todo.changed, "unchanged": todo.unchanged, "removed": todo.removed}
+
+
+def apply(tenant_id: str, documents: dict[str, tuple], todo: Plan) -> None:
+    _index(tenant_id, documents, todo)
+    # Respostas em cache foram geradas com a base antiga; qualquer uma pode ter mudado (documento novo inclusive).
+    if todo.changed or todo.removed:
+        cache.invalidate(tenant_id)
+
+
+def _index(tenant_id: str, documents: dict[str, tuple], todo: Plan) -> None:
+    for doc_id in todo.changed:
+        _, title, content, doc_hash = documents[doc_id]
         pieces = chunk(title, content)
         vectors = llm.embed(pieces) if pieces else []
         with db.connect() as conn:
@@ -98,9 +126,9 @@ def reindex(tenant_id: str) -> dict:
                     "VALUES (%s, %s, %s, %s, %s, %s, %s::vector)",
                     (tenant_id, doc_id, doc_hash, ordinal, title, text, db.vector_literal(vector)),
                 )
-        summary["indexed"].append(doc_id)
-    log.info("reindex tenant=%s indexed=%s unchanged=%s", tenant_id, summary["indexed"], summary["unchanged"])
-    return summary
+    if todo.removed:
+        with db.connect() as conn:
+            conn.execute("DELETE FROM chunks WHERE tenant_id = %s AND doc_id = ANY(%s)", (tenant_id, todo.removed))
 
 
 def seed() -> None:

@@ -45,5 +45,5 @@ for doc_id, title, content, doc_hash in documents:
 
 ## Correção
 
-- ADR: _a preencher_ (planejado: `docs/adr/0002-invalidacao-de-derivados-da-base.md`)
-- Itens da suíte: _a preencher_ (planejados: `inc03-revogado-pergunta-repetida`, `inc03-revogado-pergunta-nova`, `inc03-versao-alterada-substitui`)
+- ADR: [0002. Manter o índice igual à base e invalidar o cache da empresa quando a base dela muda](../adr/0002-invalidacao-de-derivados-da-base.md)
+- Itens da suíte: `inc03-revogado-pergunta-repetida`, `inc03-revogado-pergunta-nova`, `inc03-versao-alterada-substitui`
