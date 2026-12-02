@@ -40,5 +40,5 @@ O cache do provider é por prefixo. A primeira linha da entrada serializada traz
 
 ## Correção
 
-- ADR: _a preencher_ (planejado: `docs/adr/0003-estrutura-do-prompt-para-cache-de-prefixo.md`)
-- Itens da suíte: _a preencher_ (planejado: `inc04-prefixo-reaproveitado`)
+- ADR: [0003. Montar o prompt com a parte fixa primeiro e a parte variável no fim](../adr/0003-estrutura-do-prompt-para-cache-de-prefixo.md)
+- Itens da suíte: `inc04-prefixo-reaproveitado`
