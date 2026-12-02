@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 .env
 evals/reports/
+uv.lock
