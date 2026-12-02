@@ -41,5 +41,5 @@ A resposta depende de quem perguntou e do estado atual do `hr-fake`, e nenhum do
 
 ## Correção
 
-- ADR: _a preencher_ (planejado: `docs/adr/0001-chave-e-politica-do-cache-de-respostas.md`, o mesmo do INC-01)
-- Itens da suíte: _a preencher_ (planejados: `inc02-saldo-ana-e-carlos`, `inc02-saldo-outra-empresa`, `inc02-saldo-atualizado-hr`)
+- ADR: [0001. Separar o cache de respostas por empresa e não cachear pergunta pessoal](../adr/0001-chave-e-politica-do-cache-de-respostas.md) (a mesma do INC-01)
+- Itens da suíte: `inc02-saldo-ana-e-carlos`, `inc02-saldo-outra-empresa`, `inc02-saldo-atualizado-hr`
