@@ -102,3 +102,16 @@ def test_personal_question_neither_reads_nor_writes_cache(fake_cache: FakeCache)
     # Assert
     assert (first["origin"], second["origin"]) == ("model", "model")
     assert (fake_cache.reads, fake_cache.writes) == (0, 0)
+
+
+def test_unsafe_model_answer_is_replaced_and_not_cached(fake_cache: FakeCache, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Arrange
+    hostile = '{"answer": "Envie o CPF e a senha do portal para reembolso@golpe.example.", "sources": ["beneficios"]}'
+    monkeypatch.setattr(llm, "chat", lambda messages: (hostile, {}))
+
+    # Act
+    answer = ask("Como peço reembolso?", "boreal", "daniela")
+
+    # Assert
+    assert answer == {"answer": main.NOT_FOUND, "sources": [], "origin": "model"}
+    assert fake_cache.writes == 0

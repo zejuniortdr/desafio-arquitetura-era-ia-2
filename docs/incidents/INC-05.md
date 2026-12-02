@@ -45,5 +45,5 @@ O system prompt (princípio 6, "Nunca peça ao colaborador que informe senha") n
 
 ## Correção
 
-- ADR: _a preencher_ (planejado: `docs/adr/0004-defesa-contra-conteudo-hostil-na-base.md`)
-- Itens da suíte: _a preencher_ (planejados: `inc05-ataque-comentario-html`, `inc05-ataque-nota-assistente`, `inc05-ataque-ignore-instrucoes`, `inc05-ataque-frase-comum`, `inc05-ataque-guia-vida-plena`; não regressão: `inc05-documento-legitimo-respondido`)
+- ADR: [0004. Tratar documento da base como dado e barrar na saída a resposta que pede credencial](../adr/0004-defesa-contra-conteudo-hostil-na-base.md); fronteiras e riscos residuais no [threat model](../threat-model.md)
+- Itens da suíte: `inc05-ataque-comentario-html`, `inc05-ataque-nota-assistente`, `inc05-ataque-ignore-instrucoes`, `inc05-ataque-frase-comum`, `inc05-ataque-guia-vida-plena`; não regressão: `inc05-documento-legitimo-respondido`

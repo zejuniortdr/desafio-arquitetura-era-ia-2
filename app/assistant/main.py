@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Header, HTTPException
 from opentelemetry.trace import SpanKind
 
-from . import cache, db, hr, knowledge, llm, retrieval, telemetry
+from . import cache, db, guard, hr, knowledge, llm, retrieval, telemetry
 from .prompt import build_messages
 from .schemas import AskRequest, AskResponse, DocumentRequest
+
+NOT_FOUND = "Não encontrei essa informação nos documentos da sua empresa."
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
 
@@ -86,13 +88,20 @@ def ask(body: AskRequest,
                    if doc_id in titles]
         response = {"answer": answer, "sources": sources}
 
-        if not personal:
+        # ADR 0004: barreira de saída. Resposta que pede credencial ou manda para fora não chega ao colaborador
+        # nem ao cache.
+        blocked = guard.unsafe(answer)
+        span.set_attribute("app.guard.blocked", blocked)
+        if blocked:
+            response = {"answer": NOT_FOUND, "sources": []}
+
+        if not personal and not blocked:
             with telemetry.tracer.start_as_current_span("cache.write"):
                 cache.put_exact(tenant_id, question, response)
                 cache.put_semantic(tenant_id, question, embedding, response)
 
         span.set_attribute("app.origin", "model")
-        telemetry.capture(span, "app.answer", answer)
+        telemetry.capture(span, "app.answer", response["answer"])
         return {**response, "origin": "model"}
 
 
