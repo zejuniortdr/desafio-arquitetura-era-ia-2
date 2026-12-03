@@ -205,7 +205,7 @@ if [ -n "$GATE_CMD" ]; then
     out=$(bash -c "$GATE_CMD" 2>&1); rc=$?
     check "gate reprova na v1-baseline" test "$rc" -ne 0
     check "saída lista itens de incidente" contains "$out" "INC-0"
-    git checkout --no-overlay main -- app && docker compose down -v >/dev/null 2>&1 &&
+    git checkout --no-overlay HEAD -- app && docker compose down -v >/dev/null 2>&1 &&
       docker compose up -d --build --wait >/dev/null 2>&1
     docker compose stop app >/dev/null 2>&1
     check "gate reprova com app parado" bash -c "! $GATE_CMD >/dev/null 2>&1"
