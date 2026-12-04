@@ -74,7 +74,7 @@ Spans de uma pergunta (`POST /ask`):
 
 | Span | Atributos |
 |---|---|
-| `ask` (raiz) | `app.tenant_id`, `app.employee_id` (pseudônimo), `app.origin`, `app.personal`, `app.guard.blocked`. Só em `development`: `app.question`, `app.answer` |
+| `ask` (raiz) | `app.tenant_id`, `app.employee_id` (matrícula interna, sem nome nem CPF), `app.origin`, `app.personal`, `app.guard.blocked`. Só em `development`: `app.question`, `app.answer` |
 | `cache.exact.lookup`, `cache.semantic.lookup` | `app.cache.hit`, `app.cache.similarity` |
 | `embeddings text-embedding-fake` | GenAI semconv do embedding |
 | `hr.get_employee` | `app.hr.found`; só em pergunta pessoal |
