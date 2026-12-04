@@ -1,5 +1,8 @@
 # Changelog do assistente
 
+## 2026-12-04
+- CPF e salário saem do contexto enviado ao modelo: nenhuma pergunta do assistente precisa deles (minimização, LLM02 no threat model).
+
 ## 2026-12-02
 - Cache de respostas separado por empresa (chave e busca semântica), e pergunta pessoal fora do cache: corrige INC-01 e INC-02 (ADR 0001).
 - Data e hora atuais passam para o fim das instruções do modelo, preservando o cache de prefixo do provider: corrige INC-04 (ADR 0003).
