@@ -28,7 +28,7 @@ Opção 4.
 - **Regras de redação.** CPF pelo formato `\d{3}\.\d{3}\.\d{3}-\d{2}`. Salário pelo rótulo (`Salário: R$ ...`, `"salary": "R$ ..."`, inclusive `Salário` escapado em JSON). Redigir todo valor em reais apagaria os valores de benefício que o suporte precisa ver.
 - **Spans por etapa.** `ask` (raiz, `app.tenant_id`, `app.employee_id`, `app.origin`), `cache.exact.lookup` e `cache.semantic.lookup` (`app.cache.hit`), `embeddings text-embedding-fake`, `hr.get_employee`, `retrieval.search` (`app.retrieval.top_k`, `app.retrieval.documents`), `chat gpt-fake-large` (GenAI semconv: `gen_ai.operation.name`, `gen_ai.provider.name`, `gen_ai.request.model`, `gen_ai.response.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`, `gen_ai.usage.cache_read.input_tokens`) e `cache.write`. A publicação e a remoção de documentos ganham os spans `documents.publish` e `documents.delete`, e os embeddings da reindexação ficam dentro deles.
 
-`app.employee_id` continua no span raiz. É um identificador pseudônimo, que o suporte usa para achar o trace de uma reclamação, e não é o dado que o incidente expôs.
+`app.employee_id` continua no span raiz, sem transformação: é a matrícula interna do `hr-fake` (ex.: `B001`), que não identifica a pessoa fora da Vereda. O suporte usa esse id para achar o trace de uma reclamação, e não é o dado que o incidente expôs.
 
 Como subir em cada ambiente:
 

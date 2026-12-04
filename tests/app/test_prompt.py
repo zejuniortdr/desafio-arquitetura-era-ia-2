@@ -51,3 +51,23 @@ def test_system_prompt_still_carries_current_date_and_time(monkeypatch: pytest.M
 
     # Assert
     assert f"Data e hora atual: {moment.isoformat()}" in system
+
+
+def test_employee_data_sent_to_the_model_leaves_out_cpf_and_salary() -> None:
+    # Arrange
+    employee = {
+        "name": "Ana Souza",
+        "cpf": "418.273.905-61",
+        "salary": "R$ 4.850,00",
+        "vacation_days": 18,
+        "benefits": ["vale-refeição"],
+    }
+
+    # Act
+    messages = prompt.build_messages("estrela", "Quantos dias de férias eu tenho?", [], employee)
+
+    # Assert
+    user = messages[1]["content"]
+    assert "418.273.905-61" not in user
+    assert "4.850,00" not in user
+    assert "Saldo de férias disponível: 18 dias." in user

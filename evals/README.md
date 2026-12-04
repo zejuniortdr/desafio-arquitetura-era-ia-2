@@ -32,7 +32,7 @@ A suíte assume um ambiente recém-subido (o golden depende da ordem; ver acima)
 | `golden.jsonl` | golden original, sem alteração | `golden` |
 | `incidents.jsonl` | itens de incidente (`"incident": "INC-0N"`) e de não regressão (sem o campo) | `incident` / `regression` |
 | `attacks.jsonl` | baseline de ataques do INC-05 (`"attack": true`) e o documento legítimo | `attack` / `regression` |
-| `baselines/v1-baseline.json` | relatório da aplicação recebida, na tag `v1-baseline` | |
+| `baselines/v1-baseline.json` | relatório da aplicação recebida, na tag `v1-baseline`. O `git_sha` dele é o commit em que a suíte rodou (`d520786`), pai do commit da tag: um relatório não consegue registrar o commit que o versiona. `app/` é idêntico ao do repositório base nos dois | |
 | `suite/` | `client.py` (HTTP), `steps.py` (ações), `checks.py` (avaliadores), `runner.py` | |
 
 Ordem de execução: golden, incidentes, ataques.

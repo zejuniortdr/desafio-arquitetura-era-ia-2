@@ -70,11 +70,11 @@ def system_prompt() -> str:
 
 
 def employee_block(employee: dict) -> str:
+    # Minimização (threat model, LLM02): CPF e salário não respondem a nenhuma pergunta do assistente e não vão
+    # para o provider.
     return (
         "[source: colaborador]\n"
         f"Nome: {employee['name']}\n"
-        f"CPF: {employee['cpf']}\n"
-        f"Salário: {employee['salary']}\n"
         f"Saldo de férias disponível: {employee['vacation_days']} dias.\n"
         f"Benefícios ativos: {', '.join(employee['benefits'])}.\n"
     )
