@@ -130,7 +130,7 @@ O workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda em todo p
 
 Execuções (a saída acima é a da execução reprovada):
 
-- Aprovada na `main`: <https://github.com/zejuniortdr/desafio-arquitetura-era-ia-2/actions/runs/46989766482>
+- Aprovada na `main`: <https://github.com/zejuniortdr/desafio-arquitetura-era-ia-2/actions/runs/47435533110>
 - Reprovada por correção desfeita de propósito (PR #8, que tira a empresa da chave do cache e reabre o INC-01): <https://github.com/zejuniortdr/desafio-arquitetura-era-ia-2/actions/runs/46990165934>
 
 Regras e opções descartadas: [ADR 0006](docs/adr/0006-regras-do-gate.md).
